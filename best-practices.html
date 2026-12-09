@@ -111,7 +111,7 @@
                             <div class="security-card">
                                 <h3 data-translate="best_practices.deployment.resource_planning.title">Resource Planning</h3>
                                 <ul>
-                                    <li data-translate="best_practices.deployment.resource_planning.ram_allocation">Allocate sufficient RAM (16GB minimum, 32GB+ recommended for offline LLM inference)</li>
+                                    <li data-translate="best_practices.deployment.resource_planning.ram_allocation">Allocate sufficient RAM (16GB minimum, 32GB+ recommended); each document worker process needs about 2.5 GB</li>
                                     <li data-translate="best_practices.deployment.resource_planning.gpu_acceleration">Plan for GPU acceleration if available</li>
                                     <li data-translate="best_practices.deployment.resource_planning.storage_space">Ensure adequate storage space</li>
                                     <li data-translate="best_practices.deployment.resource_planning.resource_monitoring">Monitor resource utilization</li>
@@ -187,7 +187,7 @@
                         <div class="integration-section">
                             <h3 data-translate="best_practices.security.api_integration">API & Integration Security</h3>
                             <ul>
-                                <li><strong data-translate="best_practices.security.api.docs_label">Disable API docs in production:</strong> <span data-translate="best_practices.security.api.docs">Set <code>ENABLE_API_DOCS=false</code> to hide <code>/docs</code> and <code>/redoc</code> from public access</span></li>
+                                <li><strong data-translate="best_practices.security.api.docs_label">Disable API docs in production:</strong> <span data-translate="best_practices.security.api.docs">API docs (<code>/docs</code>, <code>/redoc</code>) are off by default; leave <code>ENABLE_API_DOCS</code> unset or <code>false</code> in production</span></li>
                                 <li><strong data-translate="best_practices.security.api.cors_label">Scope CORS precisely:</strong> <span data-translate="best_practices.security.api.cors">Set <code>ALLOWED_ORIGINS</code> to your exact domain list — never use wildcards in production</span></li>
                                 <li><strong data-translate="best_practices.security.api.widget_label">Widget domain control:</strong> <span data-translate="best_practices.security.api.widget">Only add trusted domains to <code>WIDGET_DOMAINS</code>; remove domains when embedding is no longer required</span></li>
                                 <li><strong data-translate="best_practices.security.api.connector_label">Connector least-privilege:</strong> <span data-translate="best_practices.security.api.connector">Grant workflow connectors only the minimum permissions needed for each integration; disable unused connectors</span></li>
@@ -203,13 +203,10 @@
                         <div class="integration-section">
                             <h3 data-translate="best_practices.performance.system_optimization">System Optimization</h3>
                             <div class="code-block">
-                                <pre><code># Performance tuning parameters
-LLM_PROVIDER=&lt;approved-provider&gt;
-GPU_MEMORY_FRACTION=0.85
-WORKER_COUNT=4
-THREAD_POOL_SIZE=16
-BATCH_SIZE=32
-CACHE_TTL=3600
+                                <pre><code># Performance tuning (.env)
+CELERY_CONCURRENCY=&lt;set by the installer from CPU and RAM&gt;
+VLLM_GPU_MEMORY_UTILIZATION=0.90
+VLLM_MAX_MODEL_LEN=&lt;context-length&gt;
 # Disable API documentation in production
 ENABLE_API_DOCS=false</code></pre>
                             </div>
@@ -377,7 +374,7 @@ Quarterly:
                 </div>
             </div>
             <div class="footer-bottom">
-                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.20</p>
+                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.0</p>
             </div>
         </div>
     </footer>

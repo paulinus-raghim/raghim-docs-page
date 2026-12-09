@@ -333,3 +333,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+
+// Download buttons: point at the newest release listed on downloads.raghim.com.
+// The href in the HTML is the fallback when latest.json can't be read.
+document.addEventListener('DOMContentLoaded', function () {
+    const links = document.querySelectorAll('[data-latest-download]');
+    if (!links.length) return;
+    fetch('https://downloads.raghim.com/enterprise/latest.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rel) {
+            if (!rel || !rel.url) return;
+            links.forEach(function (a) {
+                a.href = rel.url;
+                a.textContent = 'Download raghim-enterprise-' + rel.version + '.zip';
+            });
+            document.querySelectorAll('[data-latest-sha256]').forEach(function (el) {
+                el.textContent = 'SHA-256: ' + rel.sha256;
+            });
+        })
+        .catch(function () {});
+});

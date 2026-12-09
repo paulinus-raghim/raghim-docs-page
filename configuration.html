@@ -131,13 +131,13 @@
                                     </tr>
                                     <tr>
                                         <td><code>LLM_PROVIDER</code></td>
-                                        <td>LLM backend: <code>vllm</code> (on-premise, default) or a managed cloud provider such as <code>openai</code> or <code>anthropic</code> (document content leaves your infrastructure)</td>
+                                        <td>Always <code>vllm</code>: Raghim runs open models on your own vLLM server. Cloud model providers are not part of the self-hosted release.</td>
                                         <td><code>vllm</code></td>
                                     </tr>
                                     <tr>
                                         <td><code>VLLM_BASE_URL</code></td>
-                                        <td>URL of your vLLM inference server (required when LLM_PROVIDER=vllm)</td>
-                                        <td><code>http://host.docker.internal:8000</code></td>
+                                        <td>URL of your vLLM server: the bundled <code>vllm</code> container, or a server elsewhere on your network (needs <code>EGRESS_NETWORK=true</code>)</td>
+                                        <td><code>http://vllm:8000</code></td>
                                     </tr>
                                     <tr>
                                         <td><code>VLLM_MODEL</code></td>
@@ -145,9 +145,14 @@
                                         <td><code>&lt;self-hosted-model-default&gt;</code></td>
                                     </tr>
                                     <tr>
-                                        <td><code>OPENAI_API_KEY</code></td>
-                                        <td>Required when LLM_PROVIDER=openai. Note: queries and document content are sent to OpenAI servers.</td>
-                                        <td>—</td>
+                                        <td><code>EGRESS_NETWORK</code></td>
+                                        <td>Give the backend and worker a route out of the internal network, for connectors, public web access or services on your own network. Asked by the installer.</td>
+                                        <td><code>false</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>TLS_MODE</code></td>
+                                        <td>HTTPS certificate: <code>internal</code> (made on your server), <code>custom</code> (your own), <code>auto</code> (Let&rsquo;s Encrypt) or <code>off</code></td>
+                                        <td><code>internal</code></td>
                                     </tr>
                                     <tr>
                                         <td><code>EMBEDDING_MODEL</code></td>
@@ -243,16 +248,9 @@ REDIS_PASSWORD=secure_password</code></pre>
                         <div class="integration-section">
                             <h3 data-translate="configuration.ai_models.model_config">Model Configuration</h3>
                             <div class="code-block">
-                                <pre><code># LLM provider (vllm = on-premise | openai = cloud)
-LLM_PROVIDER=vllm
-
-# vLLM — self-hosted inference (data stays on your infrastructure)
-VLLM_BASE_URL=http://host.docker.internal:8000
+                                <pre><code># vLLM — self-hosted inference (data stays on your infrastructure)
+VLLM_BASE_URL=http://vllm:8000
 VLLM_MODEL=&lt;self-hosted-model-default&gt;
-
-# Managed cloud providers — document content sent to the provider's servers
-# LLM_PROVIDER=openai (or anthropic)
-# OPENAI_API_KEY=your-api-key
 
 # Embeddings (multilingual model bundled in image)
 EMBEDDING_MODEL=&lt;multilingual-embedding-default&gt;</code></pre>
@@ -260,11 +258,12 @@ EMBEDDING_MODEL=&lt;multilingual-embedding-default&gt;</code></pre>
                         </div>
 
                         <div class="integration-section">
-                            <h3 data-translate="configuration.ai_models.performance_settings">Model Token Settings</h3>
+                            <h3 data-translate="configuration.ai_models.performance_settings">Model Server Settings</h3>
                             <div class="code-block">
-                                <pre><code># RAG token budget (when LLM_PROVIDER=openai)
-OPENAI_TIER_HYBRID_TOKENS=&lt;profile-default&gt;
-OPENAI_RAG_REASONING_EFFORT=&lt;policy-default&gt;</code></pre>
+                                <pre><code># Context length and GPU memory share of the model server
+VLLM_MAX_MODEL_LEN=&lt;context-length&gt;
+VLLM_GPU_MEMORY_UTILIZATION=0.90
+VLLM_TENSOR_PARALLEL_SIZE=1   # number of GPUs the model is split across</code></pre>
                             </div>
                         </div>
                     </section>
@@ -373,7 +372,7 @@ LOG_LEVEL=INFO</code></pre>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.20</p>
+                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.0</p>
             </div>
         </div>
     </footer>

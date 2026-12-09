@@ -84,6 +84,7 @@
                         <li><a href="#architecture" data-translate="deployment_guide.toc.architecture">System Architecture</a></li>
                         <li><a href="#offline-deployment" data-translate="deployment_guide.toc.offline">Package Deployment</a></li>
                         <li><a href="#licensing" data-translate="deployment_guide.toc.licensing">Licensing &amp; Activation</a></li>
+                        <li><a href="#network" data-translate="deployment_guide.toc.network">Network &amp; Connectors</a></li>
                         <li><a href="#cloud-deployment" data-translate="deployment_guide.toc.cloud">GPU Deployment</a></li>
                         <li><a href="#configuration" data-translate="deployment_guide.toc.configuration">Configuration</a></li>
                         <li><a href="#optional-services" data-translate="deployment_guide.toc.optional_services">Optional Services</a></li>
@@ -101,9 +102,9 @@
                                 <ul>
                                     <li data-translate="deployment_guide.prerequisites.items.os"><strong>OS:</strong> Linux (Ubuntu 18.04+, CentOS 7+, Alpine 3.10+)</li>
                                     <li data-translate="deployment_guide.prerequisites.items.ram"><strong>RAM:</strong> 16GB minimum, 32GB+ recommended</li>
-                                    <li data-translate="deployment_guide.prerequisites.items.storage"><strong>Storage:</strong> 80GB+ free disk space (Docker images ~30–40 GB; model weights ~8–50 GB additional)</li>
+                                    <li data-translate="deployment_guide.prerequisites.items.storage">Storage: 100GB+ free disk space (application images about 30 GB; the vLLM image and model weights, 8–50 GB depending on the model, come on top)</li>
                                     <li data-translate="deployment_guide.prerequisites.items.cpu"><strong>CPU:</strong> 4 cores minimum, 8 cores recommended</li>
-                                    <li data-translate="deployment_guide.prerequisites.items.gpu"><strong>GPU / VRAM:</strong> NVIDIA GPU with CUDA support — <strong>required</strong> only for self-hosted LLM inference (8 GB VRAM minimum for small quantised models; 24 GB+ recommended). Not required if using a managed cloud LLM provider.</li>
+                                    <li data-translate="deployment_guide.prerequisites.items.gpu"><strong>GPU / VRAM:</strong> NVIDIA GPU with CUDA support for the language model, on this host or on another server of your network. 24 GB+ VRAM recommended; 8 GB minimum for small quantised models. Raghim runs open models on your own vLLM server; it does not use cloud model providers.</li>
                                 </ul>
                             </div>
 
@@ -208,7 +209,7 @@
                                 <li data-translate="deployment_guide.architecture.overview.frontend"><strong>Frontend Layer:</strong> React application with Nginx proxy</li>
                                 <li data-translate="deployment_guide.architecture.overview.backend"><strong>Backend Layer:</strong> FastAPI-based Python application</li>
                                 <li data-translate="deployment_guide.architecture.overview.database"><strong>Database Layer:</strong> PostgreSQL + Redis + pgvector</li>
-                                <li data-translate="deployment_guide.architecture.overview.ai"><strong>AI Layer:</strong> OpenAI-compatible model provider integration</li>
+                                <li data-translate="deployment_guide.architecture.overview.ai">AI Layer: open models served by vLLM on your own GPU</li>
                                 <li data-translate="deployment_guide.architecture.overview.security"><strong>Security Layer:</strong> Multi-layered security with encryption and access controls</li>
                             </ul>
                         </div>
@@ -223,11 +224,12 @@
                                 <div class="step-number">1</div>
                                 <div class="step-content">
                                     <h3 data-translate="deployment_guide.offline.steps.download.title">Download Package</h3>
-                                    <p data-translate="deployment_guide.offline.steps.download.desc">After activating your license, download the enterprise package from your unique link at raghim.com.</p>
+                                    <p data-translate="deployment_guide.offline.steps.download.desc">After activating your license, download the latest package from downloads.raghim.com:</p>
+                                    <p class="latest-download"><a class="btn btn-primary" data-latest-download href="https://downloads.raghim.com/enterprise/raghim-enterprise-2.0.0.zip">Download raghim-enterprise-2.0.0.zip</a><br><small data-latest-sha256></small></p>
                                     <div class="code-block">
                                         <pre><code># Extract the package
-unzip raghim-enterprise-2.0.20.zip
-cd raghim-enterprise-2.0.20</code></pre>
+unzip raghim-enterprise-2.0.0.zip
+cd raghim-enterprise-2.0.0</code></pre>
                                     </div>
                                 </div>
                             </div>
@@ -279,6 +281,19 @@ cd raghim-enterprise-2.0.20</code></pre>
                         <div class="integration-section">
                             <h3 data-translate="deployment_guide.licensing.get.title">Getting a License</h3>
                             <p data-translate="deployment_guide.licensing.get.desc">Activate or purchase a license at <a href="https://www.raghim.com/login">raghim.com</a>, or contact <a href="mailto:sales@raghim.com">sales@raghim.com</a>. The admin dashboard shows your current license status and remaining trial/grace time at any point.</p>
+                        </div>
+                    </section>
+
+                    <section id="network">
+                        <h2 data-translate="deployment_guide.network.title">Network &amp; Connectors</h2>
+                        <p data-translate="deployment_guide.network.intro">The self-hosted release needs no internet connection. The application runs on an internal Docker network with no route out, and outside addresses are refused in the code as well.</p>
+                        <div class="prereq-card">
+                        <ul>
+                            <li data-translate="deployment_guide.network.egress">During install, the installer asks whether the application should reach other systems (connectors, public web pages, or services on your own network such as a database, mail server, SSO or a separate GPU server). Your answer is saved as EGRESS_NETWORK in .env.</li>
+                        <li data-translate="deployment_guide.network.connectors">Connectors (Google, Microsoft, Slack, WhatsApp) are off by default. An organisation admin turns each one on in Security settings and chooses whether all members or only admins see it. They use your organisation’s own app keys, never Raghim’s.</li>
+                        <li data-translate="deployment_guide.network.public_web">Public web access (importing public web pages and sitemaps, and sending webhooks to public addresses) is a separate admin switch, off by default. Every change to these switches is recorded in the audit log.</li>
+                        <li data-translate="deployment_guide.network.tls">HTTPS uses a certificate made on your server by default (TLS_MODE=internal). Set TLS_MODE=custom to use your own certificate, or TLS_MODE=auto for Let’s Encrypt when the server is reachable from the internet.</li>
+                        </ul>
                         </div>
                     </section>
 
@@ -377,17 +392,15 @@ docker compose --profile gpu up -d</code></pre>
                         <div class="config-section">
                             <h3 data-translate="deployment_guide.configuration.models.title">Model Configuration</h3>
                             <div class="code-block">
-                                <pre><code># Default models (override in .env)
-EMBEDDING_MODEL=&lt;multilingual-embedding-default&gt;
+                                <pre><code># Models (override in .env)
+EMBEDDING_MODEL=&lt;multilingual-embedding-default&gt;   # bundled in the image, loaded offline
 VLLM_MODEL=&lt;self-hosted-model-default&gt;
-VLLM_BASE_URL=&lt;self-hosted-inference-url&gt;
+# The bundled vllm container, or a vLLM server elsewhere on your network (needs EGRESS_NETWORK=true)
+VLLM_BASE_URL=http://vllm:8000
 
-# LLM_PROVIDER supports managed cloud providers (OpenAI, Anthropic) or self-hosted vLLM
-LLM_PROVIDER=&lt;approved-provider&gt;
-
-# Token and reasoning tuning (when LLM_PROVIDER=openai)
-OPENAI_TIER_HYBRID_TOKENS=&lt;profile-default&gt;
-OPENAI_RAG_REASONING_EFFORT=&lt;policy-default&gt;</code></pre>
+# Model server tuning
+VLLM_MAX_MODEL_LEN=&lt;context-length&gt;
+VLLM_GPU_MEMORY_UTILIZATION=0.90</code></pre>
                             </div>
                         </div>
                     </section>
@@ -512,7 +525,7 @@ docker-compose -f docker-compose/docker-compose.yml logs -f</code></pre>
                                     <h4 data-translate="deployment_guide.troubleshooting.solutions">Solutions:</h4>
                                     <ul>
                                         <li data-translate="deployment_guide.troubleshooting.gpu.nvidia">Install NVIDIA Docker runtime</li>
-                                        <li data-translate="deployment_guide.troubleshooting.gpu.env">Set LLM_PROVIDER=&lt;approved-provider&gt; in .env</li>
+                                        <li data-translate="deployment_guide.troubleshooting.gpu.env">Check <code>VLLM_BASE_URL</code> in .env and that the vLLM container is running</li>
                                         <li data-translate="deployment_guide.troubleshooting.gpu.cuda">Check CUDA installation</li>
                                         <li data-translate="deployment_guide.troubleshooting.gpu.smi">Verify GPU availability: nvidia-smi</li>
                                     </ul>
@@ -526,8 +539,8 @@ docker-compose -f docker-compose/docker-compose.yml logs -f</code></pre>
                                     <h4 data-translate="deployment_guide.troubleshooting.solutions">Solutions:</h4>
                                     <ul>
                                         <li data-translate="deployment_guide.troubleshooting.memory.increase_ram">Increase system RAM</li>
-                                        <li data-translate="deployment_guide.troubleshooting.memory.reduce_models">Reduce OPENAI_TIER_HYBRID_TOKENS</li>
-                                        <li data-translate="deployment_guide.troubleshooting.memory.lower_fraction">Set OPENAI_RAG_REASONING_EFFORT to none or low</li>
+                                        <li data-translate="deployment_guide.troubleshooting.memory.reduce_models">Lower <code>CELERY_CONCURRENCY</code>: each document worker process loads its own copy of the embedding model (about 2.5 GB)</li>
+                                        <li data-translate="deployment_guide.troubleshooting.memory.lower_fraction">Lower <code>VLLM_GPU_MEMORY_UTILIZATION</code> or <code>VLLM_MAX_MODEL_LEN</code>, or use a smaller <code>VLLM_MODEL</code></li>
                                         <li data-translate="deployment_guide.troubleshooting.memory.smaller_models">Use smaller models</li>
                                     </ul>
                                 </div>
@@ -579,7 +592,7 @@ docker-compose -f docker-compose/docker-compose.yml logs -f</code></pre>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.20</p>
+                <p>&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.0</p>
             </div>
         </div>
     </footer>

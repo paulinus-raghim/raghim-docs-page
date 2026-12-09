@@ -55,7 +55,7 @@ The Enterprise Agent Platform consists of:
 - **Frontend**: React application with Nginx proxy
 - **Backend**: FastAPI-based Python application
 - **Database**: PostgreSQL + Redis + pgvector
-- **AI Models**: OpenAI-compatible model provider integration
+- **AI Models**: open models served by vLLM on your own GPU
 - **Deployment**: Docker containerized with offline packages
 
 ## Key Features Documented
@@ -207,5 +207,5 @@ This documentation is part of the Raghim AI Enterprise Agent Platform, © 2026 R
 
 ---
 
-**Raghim AI Enterprise Agent Platform v2.0.20**  
+**Raghim AI Enterprise Agent Platform v2.0.0**  
 *Professional AI-powered document processing and knowledge management platform*

@@ -170,10 +170,10 @@
                                 <div class="solution">
                                     <h4 data-translate="troubleshooting.solutions">Solutions:</h4>
                                     <ul>
-                                        <li>Enable GPU acceleration: <code>LLM_PROVIDER=&lt;approved-provider&gt;</code></li>
+                                        <li>Check the vLLM container is running and uses the GPU: <code>docker compose ps</code></li>
                                         <li>Check GPU availability: <code>nvidia-smi</code></li>
                                         <li>Reduce model size or use quantized models</li>
-                                        <li>Lower <code>OPENAI_RAG_REASONING_EFFORT</code> — higher effort trades speed for accuracy</li>
+                                        <li>Lower <code>VLLM_MAX_MODEL_LEN</code> if long contexts are not needed</li>
                                         <li>Pre-load self-hosted models before serving traffic</li>
                                     </ul>
                                 </div>
@@ -185,8 +185,7 @@
                                 <div class="solution">
                                     <h4 data-translate="troubleshooting.solutions">Solutions:</h4>
                                     <ul>
-                                        <li>Reduce <code>OPENAI_TIER_HYBRID_TOKENS</code></li>
-                                        <li>Lower <code>OPENAI_RAG_REASONING_EFFORT</code></li>
+                                        <li>Lower <code>CELERY_CONCURRENCY</code>: each document worker process loads its own copy of the embedding model (about 2.5 GB)</li>
                                         <li>Use smaller models (3B instead of 7B)</li>
                                         <li>Increase system RAM</li>
                                         <li>Enable memory cleanup: <code>./scripts/health_check.sh</code></li>
@@ -343,7 +342,7 @@
                                         <li>Install NVIDIA Docker runtime</li>
                                         <li>Check GPU availability: <code>nvidia-smi</code></li>
                                         <li>Verify CUDA installation</li>
-                                        <li>Set <code>LLM_PROVIDER=&lt;approved-provider&gt;</code> in .env</li>
+                                        <li>Check <code>VLLM_BASE_URL</code> in .env</li>
                                         <li>Check Docker GPU support: <code>docker run --rm --gpus all nvidia/cuda:11.0-base nvidia-smi</code></li>
                                     </ul>
                                 </div>
@@ -355,9 +354,8 @@
                                 <div class="solution">
                                     <h4 data-translate="troubleshooting.solutions">Solutions:</h4>
                                     <ul>
-                                        <li>Reduce <code>OPENAI_RAG_REASONING_EFFORT</code></li>
-                                        <li>Use smaller models</li>
-                                        <li>Reduce <code>OPENAI_TIER_HYBRID_TOKENS</code></li>
+                                        <li>Lower <code>VLLM_GPU_MEMORY_UTILIZATION</code> or <code>VLLM_MAX_MODEL_LEN</code></li>
+                                        <li>Use a smaller or quantised <code>VLLM_MODEL</code></li>
                                         <li>Check GPU memory usage: <code>nvidia-smi</code></li>
                                         <li>Restart containers to clear GPU memory</li>
                                     </ul>
@@ -373,7 +371,7 @@
                                         <li>Verify the GPU profile is running: <code>docker compose --profile gpu ps</code></li>
                                         <li>Check NVIDIA Docker runtime is installed and detected</li>
                                         <li>Check firewall settings</li>
-                                        <li>Verify <code>LLM_PROVIDER</code> in <code>.env</code> points at the self-hosted service</li>
+                                        <li>Verify <code>VLLM_BASE_URL</code> in <code>.env</code> points at the vLLM service</li>
                                     </ul>
                                 </div>
                             </div>
@@ -566,7 +564,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.20</p>
+                <p data-translate="footer.copyright">&copy; 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.0</p>
             </div>
         </div>
     </footer>

@@ -263,7 +263,7 @@
         "technical_support": "Technical Support",
         "enterprise_support": "Enterprise Support"
       },
-      "copyright": "© 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.20",
+      "copyright": "© 2026 Raghim SARL. All rights reserved. Enterprise Agent Platform v2.0.0",
       "brand": "Raghim AI Enterprise Agent Platform"
     },
     "deployment_guide": {
@@ -284,7 +284,8 @@
         "verification": "Verification",
         "troubleshooting": "Troubleshooting",
         "optional_services": "Optional Services",
-        "licensing": "Licensing & Activation"
+        "licensing": "Licensing & Activation",
+        "network": "Network & Connectors"
       },
       "prerequisites": {
         "title": "Prerequisites",
@@ -293,9 +294,9 @@
         "items": {
           "os": "OS: Linux (Ubuntu 18.04+, CentOS 7+, Alpine 3.10+)",
           "ram": "RAM: 16GB minimum, 32GB+ recommended",
-          "storage": "Storage: 80GB+ free disk space (Docker images ~30–40 GB; model weights ~8–50 GB additional)",
+          "storage": "Storage: 100GB+ free disk space (application images about 30 GB; the vLLM image and model weights, 8–50 GB depending on the model, come on top)",
           "cpu": "CPU: 4 cores minimum, 8 cores recommended",
-          "gpu": "<strong>GPU / VRAM:</strong> NVIDIA GPU with CUDA support — <strong>required</strong> only for self-hosted LLM inference (8 GB VRAM minimum for small quantised models; 24 GB+ recommended). Not required if using a managed cloud LLM provider."
+          "gpu": "GPU / VRAM: NVIDIA GPU with CUDA support for the language model, on this host or on another server of your network. 24 GB+ VRAM recommended; 8 GB minimum for small quantised models. Raghim runs open models on your own vLLM server; it does not use cloud model providers."
         },
         "software": {
           "docker": "Docker: 20.10+",
@@ -365,7 +366,7 @@
           "frontend": "Frontend Layer: React application with Nginx proxy",
           "backend": "Backend Layer: FastAPI-based Python application",
           "database": "Database Layer: PostgreSQL + Redis + pgvector",
-          "ai": "AI Layer: OpenAI-compatible model provider integration",
+          "ai": "AI Layer: open models served by vLLM on your own GPU",
           "security": "Security Layer: Multi-layered security with encryption and access controls"
         }
       },
@@ -375,7 +376,7 @@
         "steps": {
           "download": {
             "title": "Download Package",
-            "desc": "After activating your license, download the enterprise package from your unique link at raghim.com."
+            "desc": "After activating your license, download the latest package from downloads.raghim.com:"
           },
           "installer": {
             "title": "Run the Installer",
@@ -509,7 +510,7 @@
           "title": "GPU Not Detected",
           "symptoms": "Slow AI responses, GPU not utilized",
           "nvidia": "Install NVIDIA Docker runtime",
-          "env": "Set LLM_PROVIDER=openai in .env",
+          "env": "Check VLLM_BASE_URL in .env and that the vLLM container is running",
           "cuda": "Check CUDA installation",
           "smi": "Verify GPU availability: nvidia-smi"
         },
@@ -517,8 +518,8 @@
           "title": "Memory Issues",
           "symptoms": "Out of memory errors, slow performance",
           "increase_ram": "Increase system RAM",
-          "reduce_models": "Reduce OPENAI_TIER_HYBRID_TOKENS",
-          "lower_fraction": "Set OPENAI_RAG_REASONING_EFFORT to none or low",
+          "reduce_models": "Lower CELERY_CONCURRENCY: each document worker process loads its own copy of the embedding model (about 2.5 GB)",
+          "lower_fraction": "Lower VLLM_GPU_MEMORY_UTILIZATION or VLLM_MAX_MODEL_LEN, or use a smaller VLLM_MODEL",
           "smaller_models": "Use smaller models"
         },
         "db": {
@@ -543,6 +544,14 @@
           "title": "Getting a License",
           "desc": "Activate or purchase a license at <a href=\"https://www.raghim.com/login\">raghim.com</a>, or contact <a href=\"mailto:sales@raghim.com\">sales@raghim.com</a>. The admin dashboard shows your current license status and remaining trial/grace time at any point."
         }
+      },
+      "network": {
+        "title": "Network & Connectors",
+        "intro": "The self-hosted release needs no internet connection. The application runs on an internal Docker network with no route out, and outside addresses are refused in the code as well.",
+        "egress": "During install, the installer asks whether the application should reach other systems (connectors, public web pages, or services on your own network such as a database, mail server, SSO or a separate GPU server). Your answer is saved as EGRESS_NETWORK in .env.",
+        "connectors": "Connectors (Google, Microsoft, Slack, WhatsApp) are off by default. An organisation admin turns each one on in Security settings and chooses whether all members or only admins see it. They use your organisation’s own app keys, never Raghim’s.",
+        "public_web": "Public web access (importing public web pages and sitemaps, and sending webhooks to public addresses) is a separate admin switch, off by default. Every change to these switches is recorded in the audit log.",
+        "tls": "HTTPS uses a certificate made on your server by default (TLS_MODE=internal). Set TLS_MODE=custom to use your own certificate, or TLS_MODE=auto for Let’s Encrypt when the server is reachable from the internet."
       }
     },
     "security_guide": {
@@ -1009,7 +1018,7 @@
         "ram": "RAM:",
         "ram_value": "16GB minimum, 32GB+ recommended",
         "storage": "Storage:",
-        "storage_value": "80GB+ free disk space",
+        "storage_value": "100GB+ free disk space",
         "cpu": "CPU:",
         "cpu_value": "4 cores minimum, 8 cores recommended",
         "software_requirements": "Software Requirements",
@@ -1022,7 +1031,7 @@
         "git": "Git:",
         "git_value": "Latest version",
         "gpu": "GPU / VRAM:",
-        "gpu_value": "NVIDIA GPU with CUDA support — required only for self-hosted LLM inference. 8 GB VRAM minimum (small quantised models); 24 GB+ recommended. Not required when using a cloud LLM provider.",
+        "gpu_value": "NVIDIA GPU with CUDA support for the language model, on this host or on another server of your network. 24 GB+ VRAM recommended; 8 GB minimum for small quantised models.",
         "nvidia_toolkit": "NVIDIA Container Toolkit:",
         "nvidia_toolkit_value": "Required when GPU is local (enables Docker GPU passthrough)"
       },
@@ -1030,7 +1039,7 @@
         "title": "Installation",
         "subtitle": "Deploy Raghim AI Enterprise using the offline package.",
         "download": "Download Package",
-        "download_desc": "After activating your license, download the enterprise package from your unique link at raghim.com.",
+        "download_desc": "After activating your license, download the latest package from downloads.raghim.com:",
         "run_installer": "Run the Installer",
         "run_installer_desc": "Run install.sh, which auto-detects your network configuration, generates a secure .env, and starts the stack.",
         "note_label": "Note:",
@@ -1140,7 +1149,7 @@
         "title": "AI Model Settings",
         "subtitle": "Configure AI models and processing parameters.",
         "model_config": "Model Configuration",
-        "performance_settings": "Performance Settings"
+        "performance_settings": "Model Server Settings"
       },
       "security": {
         "title": "Security Configuration",
@@ -1529,7 +1538,7 @@
         },
         "resource_planning": {
           "title": "Resource Planning",
-          "ram_allocation": "Allocate sufficient RAM (16GB minimum, 32GB+ recommended for offline LLM inference)",
+          "ram_allocation": "Allocate sufficient RAM (16GB minimum, 32GB+ recommended); each document worker process needs about 2.5 GB",
           "gpu_acceleration": "Plan for GPU acceleration if available",
           "storage_space": "Ensure adequate storage space",
           "resource_monitoring": "Monitor resource utilization"
@@ -1595,7 +1604,7 @@
         "api_integration": "API & Integration Security",
         "api": {
           "docs_label": "Disable API docs in production:",
-          "docs": "Set ENABLE_API_DOCS=false to hide /docs and /redoc from public access",
+          "docs": "API docs (/docs, /redoc) are off by default; leave ENABLE_API_DOCS unset or false in production",
           "cors_label": "Scope CORS precisely:",
           "cors": "Set ALLOWED_ORIGINS to your exact domain list — never use wildcards in production",
           "widget_label": "Widget domain control:",
@@ -1991,7 +2000,7 @@
         "technical_support": "Technical Support",
         "enterprise_support": "Enterprise Support"
       },
-      "copyright": "© 2026 Raghim SARL. Tous droits réservés. Plateforme d'agents IA entreprise v2.0.20",
+      "copyright": "© 2026 Raghim SARL. Tous droits réservés. Plateforme d'agents IA entreprise v2.0.0",
       "brand": "Raghim AI Enterprise Agent Platform"
     },
     "deployment_guide": {
@@ -2012,7 +2021,8 @@
         "verification": "Vérification",
         "troubleshooting": "Dépannage",
         "optional_services": "Optional Services",
-        "licensing": "Licence et activation"
+        "licensing": "Licence et activation",
+        "network": "Réseau et connecteurs"
       },
       "prerequisites": {
         "title": "Prérequis",
@@ -2021,9 +2031,9 @@
         "items": {
           "os": "OS : Linux (Ubuntu 18.04+, CentOS 7+, Alpine 3.10+)",
           "ram": "RAM: 16GB minimum, 32GB+ recommended",
-          "storage": "Storage: 80GB+ free disk space (Docker images ~30–40 GB; model weights ~8–50 GB additional)",
+          "storage": "Stockage : 100 Go+ d'espace disque libre (images de l'application environ 30 Go ; l'image vLLM et les poids du modèle, 8 à 50 Go selon le modèle, en plus)",
           "cpu": "CPU : 4 cœurs minimum, 8 cœurs recommandés",
-          "gpu": "<strong>GPU / VRAM :</strong> GPU NVIDIA avec support CUDA — <strong>requis</strong> uniquement pour l'inférence LLM auto-hébergée (8 Go de VRAM minimum pour les petits modèles quantifiés ; 24 Go+ recommandés). Non requis si vous utilisez un fournisseur LLM cloud managé."
+          "gpu": "GPU / VRAM : GPU NVIDIA avec CUDA pour le modèle de langage, sur cet hôte ou sur un autre serveur de votre réseau. 24 Go+ de VRAM recommandés ; 8 Go minimum pour de petits modèles quantifiés. Raghim exécute des modèles ouverts sur votre propre serveur vLLM ; aucun fournisseur de modèles dans le cloud n’est utilisé."
         },
         "software": {
           "docker": "Docker : 20.10+",
@@ -2093,7 +2103,7 @@
           "frontend": "Couche Frontend : Application React avec proxy Nginx",
           "backend": "Couche Backend : Application Python basée sur FastAPI",
           "database": "Couche Base de Données : PostgreSQL + Redis + pgvector",
-          "ai": "Couche IA : Intégration model provider avec accélération GPU",
+          "ai": "Couche IA : modèles ouverts servis par vLLM sur votre propre GPU",
           "security": "Couche Sécurité : Sécurité multi-couches avec chiffrement et contrôles d'accès"
         }
       },
@@ -2103,7 +2113,7 @@
         "steps": {
           "download": {
             "title": "Télécharger le Package",
-            "desc": "Après avoir activé votre licence, téléchargez le pack entreprise depuis votre lien unique sur raghim.com."
+            "desc": "Après activation de votre licence, téléchargez le dernier paquet sur downloads.raghim.com :"
           },
           "installer": {
             "title": "Exécuter l'installateur",
@@ -2237,7 +2247,7 @@
           "title": "GPU Non Détecté",
           "symptoms": "Réponses IA lentes, GPU non utilisé",
           "nvidia": "Installez le runtime NVIDIA Docker",
-          "env": "Définissez LLM_PROVIDER=openai dans .env",
+          "env": "Vérifiez VLLM_BASE_URL dans .env et que le conteneur vLLM tourne",
           "cuda": "Vérifiez l'installation CUDA",
           "smi": "Vérifiez la disponibilité du GPU : nvidia-smi"
         },
@@ -2245,8 +2255,8 @@
           "title": "Problèmes de Mémoire",
           "symptoms": "Erreurs de mémoire insuffisante, performances lentes",
           "increase_ram": "Augmentez la RAM du système",
-          "reduce_models": "Réduisez OPENAI_TIER_HYBRID_TOKENS",
-          "lower_fraction": "Diminuez OPENAI_RAG_REASONING_EFFORT",
+          "reduce_models": "Réduisez CELERY_CONCURRENCY : chaque processus de traitement des documents charge sa propre copie du modèle d’embedding (environ 2,5 Go)",
+          "lower_fraction": "Réduisez VLLM_GPU_MEMORY_UTILIZATION ou VLLM_MAX_MODEL_LEN, ou utilisez un VLLM_MODEL plus petit",
           "smaller_models": "Utilisez des modèles plus petits"
         },
         "db": {
@@ -2271,6 +2281,14 @@
           "title": "Obtenir une licence",
           "desc": "Activez ou achetez une licence sur <a href=\"https://www.raghim.com/login\">raghim.com</a>, ou contactez <a href=\"mailto:sales@raghim.com\">sales@raghim.com</a>. Le tableau de bord administrateur affiche à tout moment votre statut de licence actuel et le temps d'essai/grâce restant."
         }
+      },
+      "network": {
+        "title": "Réseau et connecteurs",
+        "intro": "La version auto-hébergée n'a besoin d'aucune connexion internet. L'application tourne sur un réseau Docker interne sans route vers l'extérieur, et les adresses extérieures sont aussi refusées dans le code.",
+        "egress": "Pendant l'installation, l'installateur demande si l'application doit joindre d'autres systèmes (connecteurs, pages web publiques, ou services de votre réseau comme une base de données, un serveur mail, le SSO ou un serveur GPU séparé). La réponse est enregistrée dans EGRESS_NETWORK du fichier .env.",
+        "connectors": "Les connecteurs (Google, Microsoft, Slack, WhatsApp) sont désactivés par défaut. Un administrateur de l'organisation active chacun dans les paramètres de sécurité et choisit s'il est visible par tous les membres ou seulement par les administrateurs. Ils utilisent les clés d'application de votre organisation, jamais celles de Raghim.",
+        "public_web": "L'accès au web public (import de pages web et de sitemaps publics, envoi de webhooks vers des adresses publiques) est un interrupteur séparé, désactivé par défaut. Chaque changement de ces interrupteurs est enregistré dans le journal d'audit.",
+        "tls": "Par défaut, HTTPS utilise un certificat créé sur votre serveur (TLS_MODE=internal). Utilisez TLS_MODE=custom pour votre propre certificat, ou TLS_MODE=auto pour Let’s Encrypt si le serveur est joignable depuis internet."
       }
     },
     "security_guide": {
@@ -2740,7 +2758,7 @@
         "ram": "RAM :",
         "ram_value": "16GB minimum, 32GB+ recommended",
         "storage": "Stockage :",
-        "storage_value": "80GB+ free disk space",
+        "storage_value": "100 Go+ d'espace disque libre",
         "cpu": "CPU :",
         "cpu_value": "4 cores minimum, 8 cores recommended",
         "software_requirements": "Exigences Logiciels",
@@ -2753,7 +2771,7 @@
         "git": "Git :",
         "git_value": "Dernière version",
         "gpu": "GPU / VRAM:",
-        "gpu_value": "GPU NVIDIA avec support CUDA — requis uniquement pour l'inférence LLM auto-hébergée. 8 Go de VRAM minimum (petits modèles quantifiés) ; 24 Go+ recommandés. Non requis avec un fournisseur LLM cloud.",
+        "gpu_value": "GPU NVIDIA avec CUDA pour le modèle de langage, sur cet hôte ou sur un autre serveur de votre réseau. 24 Go+ de VRAM recommandés ; 8 Go minimum pour de petits modèles quantifiés.",
         "nvidia_toolkit": "NVIDIA Container Toolkit:",
         "nvidia_toolkit_value": "Required when GPU is local (enables Docker GPU passthrough)"
       },
@@ -2761,7 +2779,7 @@
         "title": "Installation",
         "subtitle": "Déployez Raghim AI Entreprise en utilisant le package hors ligne.",
         "download": "Télécharger le Package",
-        "download_desc": "Après avoir activé votre licence, téléchargez le pack entreprise depuis votre lien unique sur raghim.com.",
+        "download_desc": "Après activation de votre licence, téléchargez le dernier paquet sur downloads.raghim.com :",
         "run_installer": "Exécuter l'installateur",
         "run_installer_desc": "Exécutez install.sh, qui détecte automatiquement votre configuration réseau, génère un .env sécurisé et démarre la pile.",
         "note_label": "Remarque :",
@@ -2871,7 +2889,7 @@
         "title": "Paramètres Modèles IA",
         "subtitle": "Configurez les modèles IA et les paramètres de traitement.",
         "model_config": "Configuration Modèle",
-        "performance_settings": "Paramètres Performance"
+        "performance_settings": "Paramètres du serveur de modèles"
       },
       "security": {
         "title": "Configuration Sécurité",
@@ -3260,7 +3278,7 @@
         },
         "resource_planning": {
           "title": "Planification Ressources",
-          "ram_allocation": "Allocate sufficient RAM (16GB minimum, 32GB+ recommended for offline LLM inference)",
+          "ram_allocation": "Prévoyez assez de RAM (16 Go minimum, 32 Go+ recommandés) ; chaque processus de traitement des documents a besoin d’environ 2,5 Go",
           "gpu_acceleration": "Planifiez l'accélération GPU si disponible",
           "storage_space": "Assurez-vous d'un espace de stockage adéquat",
           "resource_monitoring": "Surveillez l'utilisation des ressources"
@@ -3326,7 +3344,7 @@
         "api_integration": "API & Integration Security",
         "api": {
           "docs_label": "Disable API docs in production:",
-          "docs": "Set ENABLE_API_DOCS=false to hide /docs and /redoc from public access",
+          "docs": "La documentation API (/docs, /redoc) est désactivée par défaut ; laissez ENABLE_API_DOCS vide ou à false en production",
           "cors_label": "Scope CORS precisely:",
           "cors": "Set ALLOWED_ORIGINS to your exact domain list — never use wildcards in production",
           "widget_label": "Widget domain control:",
